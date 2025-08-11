@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica de Vocabulario</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- VARIABLES DE COLOR --- */
+        :root {
+            --blue-1: #e0f7fa; --blue-2: #b2ebf2; --blue-3: #80deea; --blue-4: #4dd0e1; --blue-5: #26c6da; --blue-6: #00bcd4; --blue-7: #00acc1; --blue-8: #0097a7;
+            --red-1: #ffebee; --red-2: #ffcdd2; --red-3: #ef9a9a; --red-4: #e57373; --red-5: #ef5350; --red-6: #f44336; --red-7: #e53935; --red-8: #d32f2f;
+            --yellow-1: #fffde7; --yellow-2: #fff9c4; --yellow-3: #fff59d; --yellow-4: #fff176; --yellow-5: #ffee58; --yellow-6: #ffeb3b; --yellow-7: #fdd835; --yellow-8: #fbc02d;
+            --violet-1: #f3e5f5; --violet-2: #e1bee7; --violet-3: #ce93d8; --violet-4: #ba68c8; --violet-5: #ab47bc; --violet-6: #9c27b0; --violet-7: #8e24aa; --violet-8: #7b1fa2;
+            --completed-border: #FFD700;
+            --font-family: 'Poppins', sans-serif;
+            --dark-text: #2c3e50;
+            --light-text: #ffffff;
+            --shadow-color: rgba(0,0,0,0.1);
+        }
+
+        /* --- ESTILOS GENERALES --- */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--light-text);
+            border-radius: 20px;
+            padding: clamp(1.5rem, 5vw, 2.5rem);
+            box-shadow: 0 10px 40px var(--shadow-color);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: var(--dark-text);
+            margin-bottom: 2rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- PANTALLA DE SELECCIÓN DE CURSO --- */
+        .course-container {
+            margin-bottom: 2.5rem;
+        }
+
+        .course-title {
+            padding: 12px 20px;
+            color: var(--light-text);
+            border-radius: 12px;
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .units-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+        }
+
+        .unit-button {
+            padding: 20px 10px;
+            border: none;
+            border-radius: 10px;
+            color: var(--light-text);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 4px solid transparent;
+            position: relative;
+        }
+
+        .unit-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px var(--shadow-color);
+        }
+
+        .unit-button.completed {
+            border-color: var(--completed-border);
+            box-shadow: 0 0 15px var(--completed-border), 0 0 25px var(--completed-border) inset;
+            animation: pulse-yellow 2s infinite;
+        }
+
+        @keyframes pulse-yellow {
+            0% { box-shadow: 0 0 15px var(--completed-border), 0 0 25px var(--completed-border) inset; }
+            50% { box-shadow: 0 0 25px var(--completed-border), 0 0 35px var(--completed-border) inset; }
+            100% { box-shadow: 0 0 15px var(--completed-border), 0 0 25px var(--completed-border) inset; }
+        }
+
+        /* --- VISTA DE JUEGO --- */
+        #game-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: #ecf0f1;
+            border-radius: 12px;
+        }
+
+        #back-button {
+            background: #7f8c8d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        #back-button:hover { background-color: #95a5a6; }
+
+        #score-display, #timer-display {
+            font-size: clamp(1rem, 4vw, 1.5rem);
+            font-weight: 700;
+            color: var(--dark-text);
+            background: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            min-width: 150px;
+            box-shadow: 0 2px 5px var(--shadow-color);
+        }
+
+        #score-display { color: #2980b9; }
+        #timer-display.low-time { color: #e74c3c; animation: pulse-red 1s infinite; }
+        
+        @keyframes pulse-red {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        #game-selection button {
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            padding: 20px 40px;
+            margin: 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        #game-selection button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+
+        #game-selection button[data-game-type="multiple-choice"] { background: linear-gradient(45deg, #3498db, #2980b9); }
+        #game-selection button[data-game-type="memory-game"] { background: linear-gradient(45deg, #e67e22, #d35400); }
+
+        /* --- JUEGO OPCIÓN MÚLTIPLE --- */
+        #mc-question {
+            font-size: clamp(1.5rem, 5vw, 2.2rem);
+            margin-bottom: 2rem;
+            color: #34495e;
+            font-weight: 600;
+        }
+
+        #mc-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .mc-option {
+            padding: 20px;
+            font-size: 1.2rem;
+            background: #95a5a6;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+        .mc-option:hover { background-color: #7f8c8d; transform: scale(1.03); }
+        .mc-option.correct { background-color: #2ecc71 !important; transform: scale(1.05); }
+        .mc-option.incorrect { background-color: #e74c3c !important; }
+        .mc-option.disabled { pointer-events: none; opacity: 0.7; }
+
+        /* --- JUEGO DE PAREJAS --- */
+        #memory-game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            perspective: 1000px;
+            max-width: 600px;
+            margin: auto;
+        }
+
+        .memory-card {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .memory-card.is-flipped { transform: rotateY(180deg); }
+        .memory-card.is-matched {
+            transform: scale(0.95);
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 5px;
+            font-size: clamp(0.8rem, 3vw, 1.2rem);
+            font-weight: 600;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px var(--shadow-color);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #bdc3c7, #95a5a6);
+            color: #ecf0f1;
+            font-size: 2rem;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #5dade2, #2e86c1);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        /* --- MODAL DE FELICITACIÓN --- */
+        #congrats-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            animation: zoomIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 50px rgba(0,0,0,0.3);
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-emoji {
+            font-size: 5rem;
+            display: block;
+            animation: bounce 1s ease-in-out;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-30px); }
+            60% { transform: translateY(-15px); }
+        }
+
+        .modal-text {
+            font-size: 2rem;
+            color: var(--dark-text);
+            margin: 20px 0;
+        }
+
+        #close-modal-button {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        #close-modal-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div id="app-container">
+        <!-- Pantalla de selección de curso -->
+        <div id="course-selection-view">
+            <h1>Elige una lección para practicar</h1>
+            <div id="course-selection-content">
+                <!-- Los cursos y unidades se generarán aquí con JavaScript -->
+            </div>
+        </div>
+
+        <!-- Pantalla de juego -->
+        <div id="game-view" class="hidden">
+            <div id="game-header">
+                <button id="back-button">← Volver</button>
+                <div id="score-display">Puntuación: 0</div>
+                <div id="timer-display">Tiempo: 5:00</div>
+            </div>
+            <h2 id="game-title"></h2>
+            
+            <!-- Contenedor para la selección de tipo de juego -->
+            <div id="game-selection">
+                <h3>Elige un juego</h3>
+                <button data-game-type="multiple-choice">Opción Múltiple</button>
+                <button data-game-type="memory-game">Parejas Ocultas</button>
+            </div>
+
+            <!-- Contenedor para el tablero de juego -->
+            <div id="game-board"></div>
+        </div>
+    </div>
+
+    <!-- Modal de Felicitación -->
+    <div id="congrats-modal" class="hidden">
+        <div class="modal-content">
+            <span class="modal-emoji"></span>
+            <h2 class="modal-text"></h2>
+            <button id="close-modal-button">¡Genial!</button>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // ==================================================================
+        // --- VOCABULARIO EXTRAÍDO DEL PDF ---
+        // ==================================================================
+        const vocabulary = {
+            "1º de ESO Inglés": {
+                color: 'blue', // Color base para este curso
+                units: [
+                    {
+                        name: "Unit 1: This is my life",
+                        words: [
+                            { word: "Mother", definition: "Madre" },
+                            { word: "Tall", definition: "Alto/a" },
+                            { word: "Friendly", definition: "Amistoso/a" },
+                            { word: "Best friend", definition: "Mejor amigo/a" },
+                            { word: "Brother", definition: "Hermano" },
+                            { word: "Short", definition: "Bajo/a" },
+                            { word: "Funny", definition: "Divertido/a" },
+                            { word: "Classmate", definition: "Compañero/a de clase" }
+                        ]
+                    },
+                    {
+                        name: "Unit 2: Welcome to our school",
+                        words: [
+                            { word: "Wake up", definition: "Despertarse" },
+                            { word: "Read books", definition: "Leer libros" },
+                            { word: "Library", definition: "Biblioteca" },
+                            { word: "Go to school", definition: "Ir al colegio" },
+                            { word: "Play video games", definition: "Jugar videojuegos" },
+                            { word: "Classroom", definition: "Aula" },
+                            { word: "Have lunch", definition: "Almorzar" },
+                            { word: "Gym", definition: "Gimnasio" }
+                        ]
+                    },
+                    {
+                        name: "Unit 3: What do you want to play?",
+                        words: [
+                            { word: "Fast", definition: "Rápido/a" },
+                            { word: "Football", definition: "Fútbol" },
+                            { word: "Strong", definition: "Fuerte" },
+                            { word: "Basketball", definition: "Baloncesto" },
+                            { word: "Difficult", definition: "Difícil" },
+                            { word: "Tennis", definition: "Tenis" },
+                            { word: "Easy", definition: "Fácil" },
+                            { word: "Swimming", definition: "Natación" }
+                        ]
+                    },
+                    {
+                        name: "Unit 4: What we wear",
+                        words: [
+                            { word: "T-shirt", definition: "Camiseta" },
+                            { word: "Happy", definition: "Feliz" },
+                            { word: "Jeans", definition: "Vaqueros" },
+                            { word: "Sad", definition: "Triste" },
+                            { word: "Dress", definition: "Vestido" },
+                            { word: "Angry", definition: "Enfadado/a" },
+                            { word: "Shoes", definition: "Zapatos" },
+                            { word: "Excited", definition: "Emocionado/a" }
+                        ]
+                    },
+                    {
+                        name: "Unit 5: Eat up",
+                        words: [
+                            { word: "Supermarket", definition: "Supermercado" },
+                            { word: "Apple", definition: "Manzana" },
+                            { word: "Breakfast", definition: "Desayuno" },
+                            { word: "Delicious", definition: "Delicioso/a" },
+                            { word: "Bread", definition: "Pan" },
+                            { word: "Water", definition: "Agua" },
+                            { word: "Lunch", definition: "Almuerzo" },
+                            { word: "Sweet", definition: "Dulce" }
+                        ]
+                    },
+                    {
+                        name: "Unit 6: Island Life",
+                        words: [
+                            { word: "Mountain", definition: "Montaña" },
+                            { word: "Sunny", definition: "Soleado" },
+                            { word: "Lion", definition: "León" },
+                            { word: "River", definition: "Río" },
+                            { word: "Rainy", definition: "Lluvioso" },
+                            { word: "Tiger", definition: "Tigre" },
+                            { word: "Beach", definition: "Playa" },
+                            { word: "Cloudy", definition: "Nublado" }
+                        ]
+                    },
+                    {
+                        name: "Unit 7: Let's start a band!",
+                        words: [
+                            { word: "Guitar", definition: "Guitarra" },
+                            { word: "Baby", definition: "Bebé" },
+                            { word: "Piano", definition: "Piano" },
+                            { word: "Teenager", definition: "Adolescente" },
+                            { word: "Drums", definition: "Batería" },
+                            { word: "Adult", definition: "Adulto/a" },
+                            { word: "Singer", definition: "Cantante" },
+                            { word: "Child", definition: "Niño/a" }
+                        ]
+                    },
+                    {
+                        name: "Unit 8: Around town",
+                        words: [
+                            { word: "City", definition: "Ciudad" },
+                            { word: "Big", definition: "Grande" },
+                            { word: "Shop", definition: "Tienda" },
+                            { word: "Beautiful", definition: "Bonito/a" },
+                            { word: "Park", definition: "Parque" },
+                            { word: "Noisy", definition: "Ruidoso/a" },
+                            { word: "Restaurant", definition: "Restaurante" },
+                            { word: "Quiet", definition: "Tranquilo/a" }
+                        ]
+                    }
+                ]
+            }
+        };
+        // ==================================================================
+        // --- FIN DE LA SECCIÓN DE VOCABULARIO ---
+        // ==================================================================
+
+        const app = {
+            // Elementos del DOM
+            courseSelectionView: document.getElementById('course-selection-view'),
+            courseSelectionContent: document.getElementById('course-selection-content'),
+            gameView: document.getElementById('game-view'),
+            gameSelectionView: document.getElementById('game-selection'),
+            gameBoard: document.getElementById('game-board'),
+            gameTitle: document.getElementById('game-title'),
+            scoreDisplay: document.getElementById('score-display'),
+            timerDisplay: document.getElementById('timer-display'),
+            backButton: document.getElementById('back-button'),
+            modal: document.getElementById('congrats-modal'),
+            
+            // Estado del juego
+            state: {
+                currentCourseName: null,
+                currentUnitIndex: null,
+                currentGameType: null,
+                currentScore: 0,
+                totalQuestions: 0,
+                timeLeft: 300,
+                timerId: null,
+                progress: {}
+            },
+            
+            // Contenido del Modal
+            congrats: {
+                messages: ["¡Excelente!", "¡Impresionante!", "¡Eres un genio!", "¡Sigue así!", "¡Fantástico!", "¡Muy bien hecho!"],
+                emojis: ["🥳", "🎉", "🤩", "🚀", "🔥", "🏆", "🌟"]
+            },
+            
+            init() {
+                this.loadProgress();
+                this.renderCourseSelection();
+                this.addEventListeners();
+            },
+
+            addEventListeners() {
+                this.backButton.addEventListener('click', () => this.goBackToMenu());
+                document.getElementById('close-modal-button').addEventListener('click', () => {
+                    this.modal.classList.add('hidden');
+                    this.goBackToMenu();
+                });
+            },
+
+            renderCourseSelection() {
+                this.courseSelectionContent.innerHTML = '';
+                for (const courseName in vocabulary) {
+                    const course = vocabulary[courseName];
+                    const courseContainer = document.createElement('div');
+                    courseContainer.className = 'course-container';
+                    
+                    const courseTitle = document.createElement('h2');
+                    courseTitle.className = 'course-title';
+                    courseTitle.textContent = courseName;
+                    courseTitle.style.backgroundColor = `var(--${course.color}-6)`;
+                    courseContainer.appendChild(courseTitle);
+
+                    const unitsGrid = document.createElement('div');
+                    unitsGrid.className = 'units-grid';
+
+                    course.units.forEach((unit, unitIndex) => {
+                        const unitButton = document.createElement('button');
+                        unitButton.className = 'unit-button';
+                        unitButton.textContent = `Unidad ${unitIndex + 1}`;
+                        unitButton.style.backgroundColor = `var(--${course.color}-${unitIndex + 1})`;
+                        unitButton.dataset.course = courseName;
+                        unitButton.dataset.unit = unitIndex;
+
+                        const mcProgressId = `${courseName}-${unitIndex}-multiple-choice`;
+                        const memoryProgressId = `${courseName}-${unitIndex}-memory-game`;
+                        if (this.state.progress[mcProgressId] && this.state.progress[memoryProgressId]) {
+                             unitButton.classList.add('completed');
+                        }
+                        
+                        unitButton.addEventListener('click', () => this.selectUnit(courseName, unitIndex));
+                        unitsGrid.appendChild(unitButton);
+                    });
+
+                    courseContainer.appendChild(unitsGrid);
+                    this.courseSelectionContent.appendChild(courseContainer);
+                }
+            },
+
+            selectUnit(courseName, unitIndex) {
+                this.state.currentCourseName = courseName;
+                this.state.currentUnitIndex = unitIndex;
+                
+                this.courseSelectionView.classList.add('hidden');
+                this.gameView.classList.remove('hidden');
+                this.gameSelectionView.classList.remove('hidden');
+                this.gameBoard.classList.add('hidden');
+                
+                this.gameTitle.textContent = `${courseName} - ${vocabulary[courseName].units[unitIndex].name}`;
+                
+                const buttons = this.gameSelectionView.querySelectorAll('button');
+                buttons.forEach(button => {
+                    const newButton = button.cloneNode(true);
+                    button.parentNode.replaceChild(newButton, button);
+                    newButton.addEventListener('click', () => this.startGame(newButton.dataset.gameType));
+                });
+            },
+
+            startGame(gameType) {
+                this.state.currentGameType = gameType;
+                this.gameSelectionView.classList.add('hidden');
+                this.gameBoard.classList.remove('hidden');
+                this.gameBoard.innerHTML = '';
+                
+                this.state.currentScore = 0;
+                this.updateScoreDisplay();
+                this.startTimer();
+                
+                const unitData = vocabulary[this.state.currentCourseName].units[this.state.currentUnitIndex];
+                this.state.totalQuestions = unitData.words.length;
+
+                if (gameType === 'multiple-choice') {
+                    this.startMultipleChoice(unitData);
+                } else if (gameType === 'memory-game') {
+                    this.startMemoryGame(unitData);
+                }
+            },
+            
+            startTimer() {
+                this.state.timeLeft = 300;
+                this.timerDisplay.classList.remove('low-time');
+                this.updateTimerDisplay();
+                if (this.state.timerId) clearInterval(this.state.timerId);
+                this.state.timerId = setInterval(() => {
+                    this.state.timeLeft--;
+                    this.updateTimerDisplay();
+                    if (this.state.timeLeft <= 30 && !this.timerDisplay.classList.contains('low-time')) {
+                        this.timerDisplay.classList.add('low-time');
+                    }
+                    if (this.state.timeLeft <= 0) {
+                        this.endGame(false);
+                    }
+                }, 1000);
+            },
+            
+            updateTimerDisplay() {
+                const minutes = Math.floor(this.state.timeLeft / 60);
+                const seconds = this.state.timeLeft % 60;
+                this.timerDisplay.textContent = `Tiempo: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+            },
+
+            updateScoreDisplay() {
+                this.scoreDisplay.textContent = `Puntuación: ${this.state.currentScore}`;
+            },
+
+            endGame(isFinished) {
+                clearInterval(this.state.timerId);
+                const percentage = this.state.totalQuestions > 0 ? (this.state.currentScore / this.state.totalQuestions) * 100 : 0;
+                
+                if (isFinished && percentage >= 70) {
+                    const progressId = `${this.state.currentCourseName}-${this.state.currentUnitIndex}-${this.state.currentGameType}`;
+                    this.state.progress[progressId] = true;
+                    this.saveProgress();
+                    this.showCongratsModal();
+                } else {
+                    const reason = isFinished ? `Puntuación: ${this.state.currentScore}/${this.state.totalQuestions}` : '¡Se acabó el tiempo!';
+                    alert(`Juego terminado. ${reason}. ¡Inténtalo de nuevo!`);
+                    setTimeout(() => this.goBackToMenu(), 1000);
+                }
+            },
+
+            goBackToMenu() {
+                clearInterval(this.state.timerId);
+                this.gameView.classList.add('hidden');
+                this.courseSelectionView.classList.remove('hidden');
+                this.renderCourseSelection();
+            },
+
+            showCongratsModal() {
+                const randomMsg = this.congrats.messages[Math.floor(Math.random() * this.congrats.messages.length)];
+                const randomEmoji = this.congrats.emojis[Math.floor(Math.random() * this.congrats.emojis.length)];
+                
+                this.modal.querySelector('.modal-text').textContent = randomMsg;
+                this.modal.querySelector('.modal-emoji').textContent = randomEmoji;
+                this.modal.classList.remove('hidden');
+            },
+            
+            saveProgress() {
+                localStorage.setItem('vocabAppProgress', JSON.stringify(this.state.progress));
+            },
+            
+            loadProgress() {
+                const savedProgress = localStorage.getItem('vocabAppProgress');
+                if (savedProgress) {
+                    this.state.progress = JSON.parse(savedProgress);
+                }
+            },
+
+            startMultipleChoice(unitData) {
+                let questions = [...unitData.words].sort(() => 0.5 - Math.random());
+                let currentQuestionIndex = 0;
+
+                const nextQuestion = () => {
+                    if (currentQuestionIndex >= questions.length) {
+                        this.endGame(true);
+                        return;
+                    }
+                    
+                    this.gameBoard.innerHTML = '';
+                    const questionData = questions[currentQuestionIndex];
+                    
+                    const questionEl = document.createElement('div');
+                    questionEl.id = 'mc-question';
+                    questionEl.textContent = questionData.definition;
+                    
+                    const optionsEl = document.createElement('div');
+                    optionsEl.id = 'mc-options';
+
+                    let options = [questionData.word];
+                    let allWords = unitData.words.map(w => w.word).filter(w => w !== questionData.word);
+                    while (options.length < 4 && allWords.length > 0) {
+                        let randomIndex = Math.floor(Math.random() * allWords.length);
+                        options.push(allWords.splice(randomIndex, 1)[0]);
+                    }
+                    options.sort(() => 0.5 - Math.random());
+
+                    options.forEach(optionText => {
+                        const optionEl = document.createElement('div');
+                        optionEl.className = 'mc-option';
+                        optionEl.textContent = optionText;
+                        optionEl.addEventListener('click', () => {
+                            optionsEl.querySelectorAll('.mc-option').forEach(btn => btn.classList.add('disabled'));
+                            if (optionText === questionData.word) {
+                                optionEl.classList.add('correct');
+                                this.state.currentScore++;
+                                this.updateScoreDisplay();
+                            } else {
+                                optionEl.classList.add('incorrect');
+                                const correctBtn = Array.from(optionsEl.children).find(btn => btn.textContent === questionData.word);
+                                if (correctBtn) correctBtn.classList.add('correct');
+                            }
+                            currentQuestionIndex++;
+                            setTimeout(nextQuestion, 1500);
+                        });
+                        optionsEl.appendChild(optionEl);
+                    });
+
+                    this.gameBoard.appendChild(questionEl);
+                    this.gameBoard.appendChild(optionsEl);
+                };
+
+                nextQuestion();
+            },
+
+            startMemoryGame(unitData) {
+                this.gameBoard.innerHTML = '<div id="memory-game-board"></div>';
+                const board = this.gameBoard.querySelector('#memory-game-board');
+                let cardsData = [];
+                unitData.words.forEach((pair, index) => {
+                    cardsData.push({ text: pair.word, pairId: index });
+                    cardsData.push({ text: pair.definition, pairId: index });
+                });
+                cardsData.sort(() => 0.5 - Math.random());
+
+                let flippedCards = [];
+                let matchedPairs = 0;
+                let lockBoard = false;
+
+                cardsData.forEach(data => {
+                    const card = document.createElement('div');
+                    card.className = 'memory-card';
+                    card.dataset.pairId = data.pairId;
+
+                    card.innerHTML = `
+                        <div class="card-face card-front">?</div>
+                        <div class="card-face card-back">${data.text}</div>
+                    `;
+
+                    card.addEventListener('click', () => {
+                        if (lockBoard || card.classList.contains('is-flipped') || card.classList.contains('is-matched')) return;
+                        
+                        card.classList.add('is-flipped');
+                        flippedCards.push(card);
+
+                        if (flippedCards.length === 2) {
+                            lockBoard = true;
+                            const [card1, card2] = flippedCards;
+                            if (card1.dataset.pairId === card2.dataset.pairId) {
+                                card1.classList.add('is-matched');
+                                card2.classList.add('is-matched');
+                                this.state.currentScore++;
+                                this.updateScoreDisplay();
+                                matchedPairs++;
+                                flippedCards = [];
+                                lockBoard = false;
+                                if (matchedPairs === unitData.words.length) {
+                                    this.endGame(true);
+                                }
+                            } else {
+                                setTimeout(() => {
+                                    card1.classList.remove('is-flipped');
+                                    card2.classList.remove('is-flipped');
+                                    flippedCards = [];
+                                    lockBoard = false;
+                                }, 1200);
+                            }
+                        }
+                    });
+                    board.appendChild(card);
+                });
+            }
+        };
+        
+        app.init();
+    });
+    </script>
+</body>
+</html>
